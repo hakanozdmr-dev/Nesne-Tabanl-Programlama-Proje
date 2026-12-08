@@ -4,12 +4,19 @@ import java.util.List;
 
 public class BitkiDetayPenceresi extends JDialog {
     private final Bitki bitki;
-    private final Runnable onGuncelleme;
+    private final AkilliSaksiUygulamasi anaPencere;
+    private JLabel lblNemDeger;
+    private JLabel lblIsiDeger;
+    private JLabel lblSulamaDeger;
+    private JLabel lblZamanDeger;
+    private JTextField txtNem;
+    private JTextField txtIsi;
+    private JPanel grafikPanel;
 
-    public BitkiDetayPenceresi(JFrame parent, Bitki bitki, Runnable onGuncelleme) {
-        super(parent, bitki.getAd() + " — Detaylı Telemetri ve Kontrol Paneli", true);
+    public BitkiDetayPenceresi(AkilliSaksiUygulamasi parent, Bitki bitki) {
+        super(parent, bitki.getAd() + " - Bitki Detayları", true);
+        this.anaPencere = parent;
         this.bitki = bitki;
-        this.onGuncelleme = onGuncelleme;
 
         setSize(560, 575);
         setResizable(false);
@@ -17,7 +24,7 @@ public class BitkiDetayPenceresi extends JDialog {
         getContentPane().setBackground(new Color(240, 246, 243));
         setLayout(new BorderLayout(12, 12));
 
-        // Üst Başlık Bandı
+        // Üst başlık
         JPanel ustBilgi = new JPanel(new GridLayout(2, 1, 4, 4));
         ustBilgi.setBackground(new Color(27, 67, 50));
         ustBilgi.setBorder(BorderFactory.createEmptyBorder(14, 20, 14, 20));
@@ -34,7 +41,7 @@ public class BitkiDetayPenceresi extends JDialog {
         ustBilgi.add(lblIdeal);
         add(ustBilgi, BorderLayout.NORTH);
 
-        // Orta Alan
+        // Orta alan
         JPanel ortaPanel = new JPanel();
         ortaPanel.setLayout(new BoxLayout(ortaPanel, BoxLayout.Y_AXIS));
         ortaPanel.setOpaque(false);
@@ -42,13 +49,18 @@ public class BitkiDetayPenceresi extends JDialog {
 
         JPanel ozetGrid = new JPanel(new GridLayout(2, 2, 10, 10));
         ozetGrid.setOpaque(false);
-        ozetGrid.add(bilgiKutusu("Anlık Toprak Nemi", "%" + bitki.getNemOrani()));
-        ozetGrid.add(bilgiKutusu("Ortam Sıcaklığı", bitki.getSicaklik() + " °C"));
-        ozetGrid.add(bilgiKutusu("Toplam Sulama", bitki.getSulamaSayisi() + " Kez (" + bitki.getToplamVerilenSuMl() + " ml)"));
-        ozetGrid.add(bilgiKutusu("Son Kontrol Saati", bitki.getSonKontrolZamani()));
+        lblNemDeger = new JLabel("%" + bitki.getNemOrani());
+        lblIsiDeger = new JLabel(bitki.getSicaklik() + " °C");
+        lblSulamaDeger = new JLabel(bitki.getSulamaSayisi() + " Kez (" + bitki.getToplamVerilenSuMl() + " ml)");
+        lblZamanDeger = new JLabel(bitki.getSonKontrolZamani());
+
+        ozetGrid.add(bilgiKutusu("Anlık Toprak Nemi", lblNemDeger));
+        ozetGrid.add(bilgiKutusu("Ortam Sıcaklığı", lblIsiDeger));
+        ozetGrid.add(bilgiKutusu("Toplam Sulama", lblSulamaDeger));
+        ozetGrid.add(bilgiKutusu("Son Kontrol Saati", lblZamanDeger));
 
         // Son Ölçümler 2D Çubuk Grafiği
-        JPanel grafikPanel = new JPanel() {
+        grafikPanel = new JPanel() {
             @Override
             protected void paintComponent(Graphics g) {
                 super.paintComponent(g);
@@ -88,18 +100,18 @@ public class BitkiDetayPenceresi extends JDialog {
         grafikPanel.setMaximumSize(new Dimension(520, 145));
         grafikPanel.setOpaque(false);
 
-        // Düzenli 2 Satırlı Manuel Veri ve Sulama Paneli
+        // Veri ve sulama paneli
         JPanel manuelPanel = new JPanel(new GridLayout(2, 1, 6, 8));
         manuelPanel.setBackground(Color.WHITE);
         manuelPanel.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createTitledBorder("Manuel Sensör Verisi Ekle / Kalibre Et"),
+                BorderFactory.createTitledBorder("Manuel Veri Girişi"),
                 BorderFactory.createEmptyBorder(4, 10, 8, 10)
         ));
 
         JPanel satir1 = new JPanel(new FlowLayout(FlowLayout.CENTER, 12, 2));
         satir1.setOpaque(false);
-        JTextField txtNem = new JTextField(String.valueOf(bitki.getNemOrani()), 6);
-        JTextField txtIsi = new JTextField(String.valueOf(bitki.getSicaklik()), 6);
+        txtNem = new JTextField(String.valueOf(bitki.getNemOrani()), 6);
+        txtIsi = new JTextField(String.valueOf(bitki.getSicaklik()), 6);
         satir1.add(new JLabel("Yeni Nem (%):"));
         satir1.add(txtNem);
         satir1.add(new JLabel("Yeni Sıcaklık (°C):"));
@@ -135,31 +147,46 @@ public class BitkiDetayPenceresi extends JDialog {
 
         add(ortaPanel, BorderLayout.CENTER);
 
-        btnVeriEkle.addActionListener(e -> {
-            try {
-                int yeniNem = Integer.parseInt(txtNem.getText().trim());
-                int yeniIsi = Integer.parseInt(txtIsi.getText().trim());
-                bitki.setNemOrani(yeniNem);
-                bitki.setSicaklik(yeniIsi);
-                onGuncelleme.run();
-                dispose();
-                new BitkiDetayPenceresi(parent, bitki, onGuncelleme).setVisible(true);
-            } catch (NumberFormatException ex) {
-                JOptionPane.showMessageDialog(this, "Lütfen geçerli bir tam sayı giriniz!", "Hata", JOptionPane.ERROR_MESSAGE);
-            } catch (IllegalArgumentException ex) {
-                JOptionPane.showMessageDialog(this, ex.getMessage(), "Sınır Hatası", JOptionPane.WARNING_MESSAGE);
-            }
-        });
-
-        btnSula.addActionListener(e -> {
-            bitki.sula();
-            onGuncelleme.run();
-            dispose();
-            new BitkiDetayPenceresi(parent, bitki, onGuncelleme).setVisible(true);
-        });
+        btnVeriEkle.addActionListener(e -> btnVeriEkleActionPerformed());
+        btnSula.addActionListener(e -> btnSulaActionPerformed());
     }
 
-    private JPanel bilgiKutusu(String baslik, String deger) {
+    private void btnVeriEkleActionPerformed() {
+        try {
+            int yeniNem = Integer.parseInt(txtNem.getText().trim());
+            int yeniIsi = Integer.parseInt(txtIsi.getText().trim());
+            bitki.setNemOrani(yeniNem);
+            bitki.setSicaklik(yeniIsi);
+            anaPencere.logEkle(bitki.getAd() + " detay panelinden güncellendi.");
+            anaPencere.kartlariYenile();
+            anaPencere.kullaniciEtiketiGuncelle();
+            ekraniGuncelle();
+        } catch (NumberFormatException ex) {
+            JOptionPane.showMessageDialog(this, "Lütfen geçerli bir tam sayı giriniz!", "Hata", JOptionPane.ERROR_MESSAGE);
+        } catch (IllegalArgumentException ex) {
+            JOptionPane.showMessageDialog(this, ex.getMessage(), "Sınır Hatası", JOptionPane.WARNING_MESSAGE);
+        }
+    }
+
+    private void btnSulaActionPerformed() {
+        bitki.sula();
+        anaPencere.logEkle(bitki.getAd() + " detay panelinden sulandı.");
+        anaPencere.kartlariYenile();
+        anaPencere.kullaniciEtiketiGuncelle();
+        ekraniGuncelle();
+    }
+
+    private void ekraniGuncelle() {
+        lblNemDeger.setText("%" + bitki.getNemOrani());
+        lblIsiDeger.setText(bitki.getSicaklik() + " °C");
+        lblSulamaDeger.setText(bitki.getSulamaSayisi() + " Kez (" + bitki.getToplamVerilenSuMl() + " ml)");
+        lblZamanDeger.setText(bitki.getSonKontrolZamani());
+        txtNem.setText(String.valueOf(bitki.getNemOrani()));
+        txtIsi.setText(String.valueOf(bitki.getSicaklik()));
+        grafikPanel.repaint();
+    }
+
+    private JPanel bilgiKutusu(String baslik, JLabel l2) {
         JPanel p = new JPanel(new GridLayout(2, 1));
         p.setBackground(Color.WHITE);
         p.setBorder(BorderFactory.createCompoundBorder(
@@ -170,7 +197,6 @@ public class BitkiDetayPenceresi extends JDialog {
         l1.setFont(new Font("Segoe UI", Font.PLAIN, 11));
         l1.setForeground(new Color(100, 115, 108));
 
-        JLabel l2 = new JLabel(deger);
         l2.setFont(new Font("Segoe UI", Font.BOLD, 14));
         l2.setForeground(new Color(27, 67, 50));
 

@@ -9,13 +9,12 @@ public class SaksiKarti extends JPanel {
     private final Bitki bitki;
     private int animasyonAdimi = 0;
     private boolean uzerindeMi = false;
-    private final Runnable onDurumDegisti;
-    private final Runnable onKartTiklandi;
+    private final AkilliSaksiUygulamasi anaPencere;
+    private final Timer animasyonTimer;
 
-    public SaksiKarti(Bitki bitki, Runnable onDurumDegisti, Runnable onKartTiklandi) {
+    public SaksiKarti(AkilliSaksiUygulamasi anaPencere, Bitki bitki) {
+        this.anaPencere = anaPencere;
         this.bitki = bitki;
-        this.onDurumDegisti = onDurumDegisti;
-        this.onKartTiklandi = onKartTiklandi;
 
         setPreferredSize(new Dimension(285, 275));
         setOpaque(false);
@@ -37,13 +36,13 @@ public class SaksiKarti extends JPanel {
 
             @Override
             public void mouseClicked(MouseEvent e) {
-                if (onKartTiklandi != null) {
-                    onKartTiklandi.run();
+                if (anaPencere != null) {
+                    new BitkiDetayPenceresi(anaPencere, bitki).setVisible(true);
                 }
             }
         });
 
-        // 1. SULA BUTONU (Nem satırının sağ hizasında)
+        // Sula butonu
         JButton btnHizliSula = new JButton("Sula") {
             @Override
             protected void paintComponent(Graphics g) {
@@ -71,28 +70,35 @@ public class SaksiKarti extends JPanel {
         btnHizliSula.addActionListener(e -> {
             bitki.sula();
             repaint();
-            if (onDurumDegisti != null) onDurumDegisti.run();
+            if (anaPencere != null) {
+                anaPencere.logEkle(bitki.getAd() + " sulandı (+" + bitki.onerilenSuMiktariMl() + "ml). Nem: %" + bitki.getNemOrani());
+                anaPencere.kullaniciEtiketiGuncelle();
+            }
         });
 
-        // 2. SICAKLIK DÜŞÜR (-) BUTONU
+        // Sıcaklık düşür butonu
         JButton btnIsiDusur = miniIsiButonu("-2°", new Color(58, 124, 165), new Color(40, 95, 130));
         btnIsiDusur.setToolTipText("Ortam sıcaklığını 2°C düşür (Soğutucu)");
         btnIsiDusur.addActionListener(e -> {
             if (bitki.getSicaklik() - 2 >= -20) {
                 bitki.setSicaklik(bitki.getSicaklik() - 2);
                 repaint();
-                if (onDurumDegisti != null) onDurumDegisti.run();
+                if (anaPencere != null) {
+                    anaPencere.kullaniciEtiketiGuncelle();
+                }
             }
         });
 
-        // 3. SICAKLIK ARTIR (+) BUTONU
+        // Sıcaklık artır butonu
         JButton btnIsiArtir = miniIsiButonu("+2°", new Color(217, 93, 57), new Color(185, 72, 40));
         btnIsiArtir.setToolTipText("Ortam sıcaklığını 2°C artır (Isıtıcı)");
         btnIsiArtir.addActionListener(e -> {
             if (bitki.getSicaklik() + 2 <= 60) {
                 bitki.setSicaklik(bitki.getSicaklik() + 2);
                 repaint();
-                if (onDurumDegisti != null) onDurumDegisti.run();
+                if (anaPencere != null) {
+                    anaPencere.kullaniciEtiketiGuncelle();
+                }
             }
         });
 
@@ -111,11 +117,15 @@ public class SaksiKarti extends JPanel {
             }
         });
 
-        Timer timer = new Timer(110, e -> {
+        animasyonTimer = new Timer(110, e -> {
             animasyonAdimi = (animasyonAdimi + 1) % 120;
             repaint();
         });
-        timer.start();
+        animasyonTimer.start();
+    }
+
+    public void animasyonuDurdur() {
+        animasyonTimer.stop();
     }
 
     private JButton miniIsiButonu(String metin, Color normal, Color hover) {
@@ -242,9 +252,7 @@ public class SaksiKarti extends JPanel {
         g2.setFont(new Font("Segoe UI", Font.BOLD, 10));
         g2.drawString("Detay & Veri Ekle >", kutuX + kutuW - 102, kutuY + kutuH - 6);
 
-        // =======================================================
-        // ALT TELEMETRİ: BİTKİ ADI + ALT ALTA NEM VE SICAKLIK SATIRLARI
-        // =======================================================
+        // Alt bilgi: Bitki adı, nem ve sıcaklık satırları
         g2.setColor(new Color(22, 48, 43));
         g2.setFont(new Font("Segoe UI", Font.BOLD, 14));
         g2.drawString(bitki.getAd(), 18, 164);

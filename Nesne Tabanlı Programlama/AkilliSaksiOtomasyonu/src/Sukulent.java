@@ -20,6 +20,14 @@ public class Sukulent extends Bitki {
     }
 
     @Override
+    public String tahminiDurumMesaji(int nem, int sicaklik) {
+        if (sicaklik < 8) return "Tahmini Durum: DON RİSKİ (Soğuk uyarısı)";
+        if (nem < 20) return "Tahmini Durum: KURAKLIK (Sulama gerekli)";
+        if (nem > 55) return "Tahmini Durum: AŞIRI NEM (Kök çürüme riski)";
+        return "Tahmini Durum: İDEAL (Sukulent için uygun)";
+    }
+
+    @Override
     public String idealAralikBilgisi() {
         return "İdeal Nem: %20 - %55  |  İdeal Isı: 10°C - 35°C";
     }

@@ -22,6 +22,7 @@ public abstract class Bitki {
 
     public abstract String durumAnaliziYap();
     public abstract String animasyonDurumuGetir();
+    public abstract String tahminiDurumMesaji(int nem, int sicaklik);
     public abstract String idealAralikBilgisi();
     public abstract int onerilenSuMiktariMl();
 

@@ -20,6 +20,14 @@ public class CicekliBitki extends Bitki {
     }
 
     @Override
+    public String tahminiDurumMesaji(int nem, int sicaklik) {
+        if (sicaklik < 10) return "Tahmini Durum: DON RİSKİ (Soğuk uyarısı)";
+        if (nem < 35) return "Tahmini Durum: KURAKLIK (Sulama gerekli)";
+        if (nem > 75) return "Tahmini Durum: AŞIRI NEM (Kök çürüme riski)";
+        return "Tahmini Durum: İDEAL (Çiçekli bitki için uygun)";
+    }
+
+    @Override
     public String idealAralikBilgisi() {
         return "İdeal Nem: %35 - %75  |  İdeal Isı: 12°C - 28°C";
     }
