@@ -162,9 +162,9 @@ public class BitkiDetayPenceresi extends JDialog {
             anaPencere.kullaniciEtiketiGuncelle();
             ekraniGuncelle();
         } catch (NumberFormatException ex) {
-            JOptionPane.showMessageDialog(this, "Lütfen geçerli bir tam sayı giriniz!", "Hata", JOptionPane.ERROR_MESSAGE);
+            PencereYardimcisi.uyariPenceresiGoster(anaPencere, "Veri Giriş Hatası", "Lütfen geçerli bir tam sayı giriniz!", true);
         } catch (IllegalArgumentException ex) {
-            JOptionPane.showMessageDialog(this, ex.getMessage(), "Sınır Hatası", JOptionPane.WARNING_MESSAGE);
+            PencereYardimcisi.uyariPenceresiGoster(anaPencere, "Sınır Hatası", ex.getMessage(), true);
         }
     }
 

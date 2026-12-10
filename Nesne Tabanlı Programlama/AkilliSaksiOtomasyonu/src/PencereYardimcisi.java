@@ -195,36 +195,9 @@ public class PencereYardimcisi {
         onizlemeKart.add(lblOnizlemeBaslik, BorderLayout.NORTH);
         onizlemeKart.add(lblOnizlemeDurum, BorderLayout.CENTER);
 
-        Runnable onizlemeGuncelle = () -> {
-            try {
-                Bitki secili = saksilar.get(cmbSecim.getSelectedIndex());
-                int n = Integer.parseInt(txtNem.getText().trim());
-                int t = Integer.parseInt(txtIsi.getText().trim());
-                if (n < 0 || n > 100 || t < -20 || t > 60) {
-                    lblOnizlemeDurum.setForeground(new Color(198, 40, 40));
-                    lblOnizlemeDurum.setText("Geçersiz aralık! Nem %0-100, Isı -20°C ile 60°C olmalıdır.");
-                    return;
-                }
-                String mesaj = secili.tahminiDurumMesaji(n, t);
-                if (mesaj.contains("DON RİSKİ")) {
-                    lblOnizlemeDurum.setForeground(new Color(58, 124, 165));
-                } else if (mesaj.contains("KURAKLIK")) {
-                    lblOnizlemeDurum.setForeground(new Color(217, 93, 57));
-                } else if (mesaj.contains("AŞIRI NEM")) {
-                    lblOnizlemeDurum.setForeground(new Color(33, 131, 128));
-                } else {
-                    lblOnizlemeDurum.setForeground(ANA_YESIL);
-                }
-                lblOnizlemeDurum.setText(mesaj);
-            } catch (NumberFormatException ex) {
-                lblOnizlemeDurum.setForeground(new Color(198, 40, 40));
-                lblOnizlemeDurum.setText("Sayısal değer bekleniyor...");
-            }
-        };
-
         sldNem.addChangeListener(e -> {
             txtNem.setText(String.valueOf(sldNem.getValue()));
-            onizlemeGuncelle.run();
+            onizlemeGuncelle(saksilar, cmbSecim, txtNem, txtIsi, lblOnizlemeDurum);
         });
         txtNem.addActionListener(e -> {
             try {
@@ -233,12 +206,12 @@ public class PencereYardimcisi {
                     sldNem.setValue(val);
                 }
             } catch (NumberFormatException ignored) {}
-            onizlemeGuncelle.run();
+            onizlemeGuncelle(saksilar, cmbSecim, txtNem, txtIsi, lblOnizlemeDurum);
         });
 
         sldIsi.addChangeListener(e -> {
             txtIsi.setText(String.valueOf(sldIsi.getValue()));
-            onizlemeGuncelle.run();
+            onizlemeGuncelle(saksilar, cmbSecim, txtNem, txtIsi, lblOnizlemeDurum);
         });
         txtIsi.addActionListener(e -> {
             try {
@@ -247,7 +220,7 @@ public class PencereYardimcisi {
                     sldIsi.setValue(val);
                 }
             } catch (NumberFormatException ignored) {}
-            onizlemeGuncelle.run();
+            onizlemeGuncelle(saksilar, cmbSecim, txtNem, txtIsi, lblOnizlemeDurum);
         });
 
         btnIdeal.addActionListener(e -> { sldNem.setValue(52); sldIsi.setValue(22); });
@@ -259,7 +232,7 @@ public class PencereYardimcisi {
             Bitki secilen = saksilar.get(cmbSecim.getSelectedIndex());
             sldNem.setValue(secilen.getNemOrani());
             sldIsi.setValue(secilen.getSicaklik());
-            onizlemeGuncelle.run();
+            onizlemeGuncelle(saksilar, cmbSecim, txtNem, txtIsi, lblOnizlemeDurum);
         });
 
         icerik.add(etiketOlustur("Bitki Seçimi"));
@@ -276,7 +249,7 @@ public class PencereYardimcisi {
         icerik.add(Box.createVerticalStrut(10));
         icerik.add(onizlemeKart);
 
-        onizlemeGuncelle.run();
+        onizlemeGuncelle(saksilar, cmbSecim, txtNem, txtIsi, lblOnizlemeDurum);
         dialog.add(icerik, BorderLayout.CENTER);
 
         JPanel altPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 12, 12));
@@ -315,6 +288,34 @@ public class PencereYardimcisi {
         dialog.pack();
         dialog.setLocationRelativeTo(parent);
         dialog.setVisible(true);
+    }
+
+    private static void onizlemeGuncelle(List<Bitki> saksilar, JComboBox<String> cmbSecim,
+                                         JTextField txtNem, JTextField txtIsi, JLabel lblOnizlemeDurum) {
+        try {
+            Bitki secili = saksilar.get(cmbSecim.getSelectedIndex());
+            int n = Integer.parseInt(txtNem.getText().trim());
+            int t = Integer.parseInt(txtIsi.getText().trim());
+            if (n < 0 || n > 100 || t < -20 || t > 60) {
+                lblOnizlemeDurum.setForeground(new Color(198, 40, 40));
+                lblOnizlemeDurum.setText("Geçersiz aralık! Nem %0-100, Isı -20°C ile 60°C olmalıdır.");
+                return;
+            }
+            String mesaj = secili.tahminiDurumMesaji(n, t);
+            if (mesaj.contains("DON RİSKİ")) {
+                lblOnizlemeDurum.setForeground(new Color(58, 124, 165));
+            } else if (mesaj.contains("KURAKLIK")) {
+                lblOnizlemeDurum.setForeground(new Color(217, 93, 57));
+            } else if (mesaj.contains("AŞIRI NEM")) {
+                lblOnizlemeDurum.setForeground(new Color(33, 131, 128));
+            } else {
+                lblOnizlemeDurum.setForeground(ANA_YESIL);
+            }
+            lblOnizlemeDurum.setText(mesaj);
+        } catch (NumberFormatException ex) {
+            lblOnizlemeDurum.setForeground(new Color(198, 40, 40));
+            lblOnizlemeDurum.setText("Sayısal değer bekleniyor...");
+        }
     }
 
     // Sistem kayıtları penceresi

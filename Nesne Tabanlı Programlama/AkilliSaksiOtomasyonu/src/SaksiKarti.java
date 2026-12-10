@@ -84,6 +84,7 @@ public class SaksiKarti extends JPanel {
                 bitki.setSicaklik(bitki.getSicaklik() - 2);
                 repaint();
                 if (anaPencere != null) {
+                    anaPencere.logEkle(bitki.getAd() + " sıcaklığı düşürüldü (-2°C). Yeni sıcaklık: " + bitki.getSicaklik() + "°C");
                     anaPencere.kullaniciEtiketiGuncelle();
                 }
             }
@@ -97,6 +98,7 @@ public class SaksiKarti extends JPanel {
                 bitki.setSicaklik(bitki.getSicaklik() + 2);
                 repaint();
                 if (anaPencere != null) {
+                    anaPencere.logEkle(bitki.getAd() + " sıcaklığı artırıldı (+2°C). Yeni sıcaklık: " + bitki.getSicaklik() + "°C");
                     anaPencere.kullaniciEtiketiGuncelle();
                 }
             }
@@ -163,12 +165,16 @@ public class SaksiKarti extends JPanel {
         int h = getHeight();
         String durum = bitki.animasyonDurumuGetir();
 
-        Color vurguRengi = switch (durum) {
-            case "KAR" -> new Color(58, 124, 165);
-            case "KURAKLIK" -> new Color(217, 93, 57);
-            case "YAGMUR" -> new Color(33, 131, 128);
-            default -> new Color(45, 106, 79);
-        };
+        Color vurguRengi;
+        if (durum.equals("KAR")) {
+            vurguRengi = new Color(58, 124, 165);
+        } else if (durum.equals("KURAKLIK")) {
+            vurguRengi = new Color(217, 93, 57);
+        } else if (durum.equals("YAGMUR")) {
+            vurguRengi = new Color(33, 131, 128);
+        } else {
+            vurguRengi = new Color(45, 106, 79);
+        }
 
         // Kart Gövdesi
         g2.setColor(new Color(243, 248, 245));
@@ -183,12 +189,16 @@ public class SaksiKarti extends JPanel {
         int kutuW = w - 38;
         int kutuH = 128;
 
-        GradientPaint gokyuzu = switch (durum) {
-            case "KAR" -> new GradientPaint(0, kutuY, new Color(189, 218, 238), 0, kutuY + kutuH, new Color(228, 240, 248));
-            case "KURAKLIK" -> new GradientPaint(0, kutuY, new Color(252, 213, 165), 0, kutuY + kutuH, new Color(255, 239, 214));
-            case "YAGMUR" -> new GradientPaint(0, kutuY, new Color(165, 190, 208), 0, kutuY + kutuH, new Color(208, 222, 232));
-            default -> new GradientPaint(0, kutuY, new Color(202, 238, 216), 0, kutuY + kutuH, new Color(234, 248, 239));
-        };
+        GradientPaint gokyuzu;
+        if (durum.equals("KAR")) {
+            gokyuzu = new GradientPaint(0, kutuY, new Color(189, 218, 238), 0, kutuY + kutuH, new Color(228, 240, 248));
+        } else if (durum.equals("KURAKLIK")) {
+            gokyuzu = new GradientPaint(0, kutuY, new Color(252, 213, 165), 0, kutuY + kutuH, new Color(255, 239, 214));
+        } else if (durum.equals("YAGMUR")) {
+            gokyuzu = new GradientPaint(0, kutuY, new Color(165, 190, 208), 0, kutuY + kutuH, new Color(208, 222, 232));
+        } else {
+            gokyuzu = new GradientPaint(0, kutuY, new Color(202, 238, 216), 0, kutuY + kutuH, new Color(234, 248, 239));
+        }
         g2.setPaint(gokyuzu);
         g2.fillRoundRect(kutuX, kutuY, kutuW, kutuH, 16, 16);
 
@@ -236,12 +246,16 @@ public class SaksiKarti extends JPanel {
         }
 
         // Durum Rozeti & Detay İpucu
-        String rozetMetni = switch (durum) {
-            case "KAR" -> "DON RİSKİ";
-            case "KURAKLIK" -> "SU İSTİYOR";
-            case "YAGMUR" -> "AŞIRI NEM";
-            default -> "İDEAL";
-        };
+        String rozetMetni;
+        if (durum.equals("KAR")) {
+            rozetMetni = "DON RİSKİ";
+        } else if (durum.equals("KURAKLIK")) {
+            rozetMetni = "SU İSTİYOR";
+        } else if (durum.equals("YAGMUR")) {
+            rozetMetni = "AŞIRI NEM";
+        } else {
+            rozetMetni = "İDEAL";
+        }
         g2.setColor(vurguRengi);
         g2.fillRoundRect(kutuX + 10, kutuY + 10, 72, 20, 10, 10);
         g2.setColor(Color.WHITE);

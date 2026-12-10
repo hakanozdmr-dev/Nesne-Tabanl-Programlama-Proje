@@ -5,6 +5,7 @@ public class BitkiTest {
         testCicekliPolimorfizm();
         testSulamaVeBuharlasma();
         testSinirKontrolleri();
+        testNemGecmisi();
         System.out.println("Tum testler basariyla gecti!");
     }
 
@@ -62,6 +63,17 @@ public class BitkiTest {
             isiHata = true;
         }
         if (!isiHata) throw new AssertionError("Gecersiz sicaklik hata vermeliydi");
+    }
+
+    private static void testNemGecmisi() {
+        Bitki b = new CicekliBitki("Menekşe", 45, 22);
+        assertEsit(1, b.getNemGecmisi().size(), "Baslangic nem gecmisi boyutu");
+
+        b.setSicaklik(24);
+        assertEsit(1, b.getNemGecmisi().size(), "Sicaklik degisimi nem gecmisini artirmamali");
+
+        b.sula();
+        assertEsit(2, b.getNemGecmisi().size(), "Sulama sonrasi nem gecmisi boyutu");
     }
 
     private static void assertEsit(Object beklenen, Object gercek, String mesaj) {

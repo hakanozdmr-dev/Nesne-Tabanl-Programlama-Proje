@@ -40,9 +40,13 @@ public abstract class Bitki {
         }
     }
 
-    private void kayitEkle() {
+    private void zamanGuncelle() {
         DateTimeFormatter dtf = DateTimeFormatter.ofPattern("HH:mm:ss");
         this.sonKontrolZamani = LocalDateTime.now().format(dtf);
+    }
+
+    private void kayitEkle() {
+        zamanGuncelle();
         nemGecmisi.add(this.nemOrani);
         if (nemGecmisi.size() > 8) {
             nemGecmisi.remove(0);
@@ -67,7 +71,7 @@ public abstract class Bitki {
             throw new IllegalArgumentException("Sıcaklık -20°C ile 60°C arasında olmalıdır!");
         }
         this.sicaklik = sicaklik;
-        kayitEkle();
+        zamanGuncelle();
     }
 
     public String getSonKontrolZamani() { return sonKontrolZamani; }
