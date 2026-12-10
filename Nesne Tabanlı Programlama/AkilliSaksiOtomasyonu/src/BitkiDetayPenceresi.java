@@ -18,7 +18,7 @@ public class BitkiDetayPenceresi extends JDialog {
         this.anaPencere = parent;
         this.bitki = bitki;
 
-        setSize(560, 575);
+        setSize(560, 625);
         setResizable(false);
         setLocationRelativeTo(parent);
         getContentPane().setBackground(new Color(240, 246, 243));
@@ -147,8 +147,22 @@ public class BitkiDetayPenceresi extends JDialog {
 
         add(ortaPanel, BorderLayout.CENTER);
 
+        JPanel altPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 14, 10));
+        altPanel.setBackground(Color.WHITE);
+        altPanel.setBorder(BorderFactory.createMatteBorder(1, 0, 0, 0, new Color(200, 218, 208)));
+
+        JButton btnSaksiyiKaldir = new JButton("Saksıyı Kaldır");
+        btnSaksiyiKaldir.setFont(new Font("Segoe UI", Font.BOLD, 12));
+        btnSaksiyiKaldir.setBackground(new Color(217, 93, 57));
+        btnSaksiyiKaldir.setForeground(Color.WHITE);
+        btnSaksiyiKaldir.setPreferredSize(new Dimension(145, 32));
+        btnSaksiyiKaldir.setFocusPainted(false);
+        altPanel.add(btnSaksiyiKaldir);
+        add(altPanel, BorderLayout.SOUTH);
+
         btnVeriEkle.addActionListener(e -> btnVeriEkleActionPerformed());
         btnSula.addActionListener(e -> btnSulaActionPerformed());
+        btnSaksiyiKaldir.addActionListener(e -> btnSaksiyiKaldirActionPerformed());
     }
 
     private void btnVeriEkleActionPerformed() {
@@ -174,6 +188,16 @@ public class BitkiDetayPenceresi extends JDialog {
         anaPencere.kartlariYenile();
         anaPencere.kullaniciEtiketiGuncelle();
         ekraniGuncelle();
+    }
+
+    private void btnSaksiyiKaldirActionPerformed() {
+        boolean onay = PencereYardimcisi.onayPenceresiGoster(anaPencere, "Saksıyı Kaldır",
+                bitki.getAd() + " saksısını listeden kaldırmak istediğinize emin misiniz?");
+        if (onay) {
+            if (anaPencere.saksiKaldir(bitki)) {
+                dispose();
+            }
+        }
     }
 
     private void ekraniGuncelle() {

@@ -287,6 +287,21 @@ public class AkilliSaksiUygulamasi extends JFrame {
         logModel.add(0, "[" + zaman + "] " + mesaj);
     }
 
+    public boolean saksiKaldir(Bitki bitki) {
+        if (saksilar.size() <= 1) {
+            PencereYardimcisi.uyariPenceresiGoster(this, "Kaldırma Engellendi",
+                    "Sistemde en az 1 aktif saksı bulunmalıdır!", true);
+            return false;
+        }
+        if (saksilar.remove(bitki)) {
+            logEkle(bitki.getAd() + " saksısı sistemden kaldırıldı.");
+            kullaniciEtiketiGuncelle();
+            kartlariYenile();
+            return true;
+        }
+        return false;
+    }
+
     public static void main(String[] args) {
         SwingUtilities.invokeLater(() -> new AkilliSaksiUygulamasi().setVisible(true));
     }
